@@ -1,0 +1,20 @@
+{
+  "gameName": "Bingo da Comunidade",
+  "totalBalls": 75,
+  "prizeType": "cartela-cheia",
+  "customPrize": "",
+  "status": "aguardando",
+  "drawn": [],
+  "lastDrawn": null,
+  "drawMode": "manual",
+  "intervalSeconds": 5,
+  "drawAnimationEnabled": true,
+  "popupEnabled": true,
+  "popupSeconds": 4,
+  "speechEnabled": true,
+  "winnerName": "",
+  "winners": [],
+  "showWinnersOnClient": true,
+  "celebrationId": "",
+  "roomCode": "4827"
+}

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102033">
+  <meta name="description" content="Sistema responsivo para organizar, sortear e acompanhar bingos.">
+  <title>Bingo Fácil</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-tab-target="painel" aria-label="Abrir painel principal">
+        <span class="brand-balls" aria-hidden="true"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></span>
+        <span><strong>Bingo</strong><small>Fácil</small></span>
+      </button>
+
+      <nav class="main-nav" aria-label="Menu principal">
+        <button class="nav-button active" type="button" data-tab-target="painel">Painel</button>
+        <button class="nav-button" type="button" data-tab-target="cliente">Cliente</button>
+        <button class="nav-button" type="button" data-tab-target="servidor">Servidor</button>
+        <button class="nav-button" type="button" data-tab-target="admin">Administração</button>
+      </nav>
+
+      <div class="room-indicator" title="Código da sala">
+        <span class="live-dot" aria-hidden="true"></span>
+        Sala <strong data-bind="roomCode">4827</strong>
+      </div>
+    </header>
+
+    <main>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <section id="painel" class="tab-page active" aria-labelledby="painel-title">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">VISÃO GERAL</span>
+            <h1 id="painel-title">Seu bingo, sem complicação.</h1>
+            <p>Acompanhe a rodada e acesse rapidamente cada painel.</p>
+          </div>
+          <button class="primary-button" type="button" data-tab-target="servidor">Ir para o sorteador</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Status</span>
+            <strong id="dashboard-status" class="status">Aguardando início</strong>
+            <small>Rodada atual</small>
+          </article>
+          <article class="stat-card">
+            <span>Bolas sorteadas</span>
+            <strong class="stat-number"><b data-bind="drawnCount">0</b><i>/<span data-bind="totalBalls">75</span></i></strong>
+            <small><span data-bind="availableCount">75</span> disponíveis</small>
+          </article>
+          <article class="stat-card">
+            <span>Premiação</span>
+            <strong data-bind="prizeLabel">Cartela cheia</strong>
+            <small>Regra ativa</small>
+          </article>
+          <article class="stat-card dark-card">
+            <span>Última bola</span>
+            <strong data-bind="lastBallName">—</strong>
+            <small id="last-ball-helper">Aguardando sorteio</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel-card board-card">
+            <div class="section-title-row">
+              <div><span class="eyebrow">PAINEL AO VIVO</span><h2>Bolas da rodada</h2></div>
+              <button class="text-button" type="button" data-tab-target="cliente">Ver como cliente</button>
+            </div>
+            <div id="dashboard-board" class="number-board compact" aria-label="Painel de bolas da rodada"></div>
+          </article>
+
+          <aside class="panel-card recent-card">
+            <span class="eyebrow">HISTÓRICO RECENTE</span>
+            <h2>Últimas chamadas</h2>
+            <div id="dashboard-history" class="recent-list"></div>
+          </aside>
+        </div>
+
+        <aside id="dashboard-winner-banner" class="winner-banner" aria-live="polite" hidden>
+          <span aria-hidden="true">★</span>
+          <div class="winner-banner-content"><small id="dashboard-winner-count">VENCEDORES DA RODADA</small><div id="dashboard-winner-list" class="winner-display-list"></div></div>
+        </aside>
+      </section>
+
+      <section id="cliente" class="tab-page client-page" aria-labelledby="client-game-name">
+        <div class="client-heading">
+          <div>
+            <span class="eyebrow">PAINEL DO PARTICIPANTE</span>
+            <h1 id="client-game-name" data-bind="gameName">Bingo da Comunidade</h1>
+          </div>
+          <div class="heading-actions">
+            <div class="status-stack">
+              <span id="client-status" class="status">Aguardando início</span>
+              <span class="room-code">Sala <b data-bind="roomCode">4827</b></span>
+            </div>
+            <button id="fullscreen-button" class="secondary-button compact-button" type="button">Tela cheia</button>
+          </div>
+        </div>
+
+        <div class="client-grid">
+          <article class="current-ball-card" aria-live="polite">
+            <span class="eyebrow">ÚLTIMA BOLA</span>
+            <div id="client-current-ball" class="ball-placeholder" aria-label="Nenhuma bola sorteada">?</div>
+            <h2 data-bind="lastBallName">—</h2>
+            <p id="client-ball-helper">O sorteio começará em breve</p>
+          </article>
+
+          <article class="panel-card board-card client-board-card">
+            <div class="section-title-row">
+              <div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Bolas sorteadas</h2></div>
+              <strong><span data-bind="drawnCount">0</span><small> / <span data-bind="totalBalls">75</span></small></strong>
+            </div>
+            <div id="client-board" class="number-board" aria-label="Bolas sorteadas para o cliente"></div>
+          </article>
+        </div>
+
+        <div class="client-footer-grid">
+          <article class="prize-card"><span>Prêmio da rodada</span><strong data-bind="prizeLabel">Cartela cheia</strong></article>
+          <article class="recent-strip"><span>Últimas:</span><div id="client-history" class="balls-row"></div></article>
+        </div>
+
+        <aside id="client-winner-banner" class="winner-banner client-winner-banner" aria-live="polite" hidden>
+          <span aria-hidden="true">★</span>
+          <div class="winner-banner-content"><small id="client-winner-count">VENCEDORES DA RODADA</small><div id="client-winner-list" class="winner-display-list"></div></div>
+        </aside>
+      </section>
+
+      <section id="servidor" class="tab-page" aria-labelledby="server-title">
+        <div class="page-heading server-heading">
+          <div>
+            <span class="eyebrow">CENTRAL DO SORTEIO</span>
+            <h1 id="server-title">Lançamento de bolas</h1>
+            <p>Use o sorteador digital ou selecione uma bola manualmente.</p>
+          </div>
+          <div class="server-status-block"><span>Modo atual</span><strong id="server-mode-label">Manual</strong></div>
+        </div>
+
+        <div class="server-grid">
+          <article class="draw-machine">
+            <div class="draw-machine-top">
+              <div>
+                <span class="eyebrow">SORTEADOR DIGITAL</span>
+                <h2>Próxima chamada</h2>
+              </div>
+              <span id="automatic-badge" class="mode-badge">MANUAL</span>
+            </div>
+
+            <div id="server-current-ball" class="ball-placeholder large-placeholder" aria-live="polite">?</div>
+            <strong class="draw-name" data-bind="lastBallName">—</strong>
+            <span class="draw-count"><b data-bind="drawnCount">0</b> de <span data-bind="totalBalls">75</span> bolas</span>
+
+            <div class="draw-main-actions">
+              <button id="draw-button" class="primary-button draw-button" type="button">Sortear próxima bola</button>
+              <button id="auto-button" class="secondary-button" type="button">Iniciar automático</button>
+            </div>
+            <div class="auto-settings">
+              <label for="server-interval">Intervalo automático</label>
+              <select id="server-interval">
+                <option value="3">3 segundos</option>
+                <option value="5" selected>5 segundos</option>
+                <option value="8">8 segundos</option>
+                <option value="10">10 segundos</option>
+                <option value="15">15 segundos</option>
+              </select>
+              <span id="auto-countdown">Pronto para iniciar</span>
+            </div>
+          </article>
+
+          <article class="panel-card manual-panel">
+            <div class="section-title-row">
+              <div><span class="eyebrow">LANÇAMENTO MANUAL</span><h2>Selecione a bola</h2></div>
+              <span id="manual-selected-label" class="selection-label">Nenhuma selecionada</span>
+            </div>
+            <p class="helper-text">As bolas já lançadas ficam bloqueadas para evitar repetições.</p>
+            <div id="manual-board" class="number-board selectable-board" aria-label="Selecionar bola manualmente"></div>
+            <button id="manual-submit" class="primary-button full-button" type="button" disabled>Lançar bola selecionada</button>
+          </article>
+        </div>
+
+        <article class="panel-card winner-control-card">
+          <div class="winner-control-copy">
+            <span class="eyebrow">CELEBRAÇÃO</span>
+            <h2>Anunciar vencedor</h2>
+            <p>Informe o nome para exibi-lo nos painéis e soltar o papel picado.</p>
+            <span id="winner-current-label" class="winner-current-label">Nenhum vencedor anunciado</span>
+          </div>
+          <form id="winner-form" class="winner-form">
+            <div class="winner-form-fields">
+              <label for="winner-name-input">Nome do vencedor<input id="winner-name-input" type="text" maxlength="70" autocomplete="off" placeholder="Digite o nome completo" required></label>
+              <label for="winner-type-input">Tipo da premiação<select id="winner-type-input" required>
+                <option value="cinquina">Cinquina</option>
+                <option value="linha">Uma linha</option>
+                <option value="duas-linhas">Duas linhas</option>
+                <option value="cartela-cheia">Cartela cheia</option>
+                <option value="personalizada">Personalizada</option>
+              </select></label>
+              <button id="celebrate-winner-button" class="primary-button" type="submit">Celebrar vencedor</button>
+            </div>
+          </form>
+          <div id="winner-records" class="winner-records" aria-label="Vencedores registrados" hidden></div>
+        </article>
+
+        <div class="server-bottom-grid">
+          <article class="panel-card action-card">
+            <div><span class="eyebrow">CONTROLE DA RODADA</span><h2>Ações rápidas</h2></div>
+            <div class="action-buttons">
+              <button id="repeat-last-button" class="secondary-button repeat-button" type="button">Repetir última bola</button>
+              <button id="repeat-all-button" class="secondary-button repeat-button" type="button">Repetir todas</button>
+              <button id="cancel-ball-button" class="secondary-button cancel-ball-button" type="button">Cancelar uma bola</button>
+              <button id="undo-button" class="secondary-button" type="button">Desfazer última</button>
+              <button id="pause-button" class="secondary-button" type="button">Pausar rodada</button>
+              <button id="finish-button" class="secondary-button" type="button">Finalizar bingo</button>
+              <button id="reset-button" class="danger-button" type="button">Nova rodada</button>
+            </div>
+          </article>
+          <article class="panel-card mini-history-card">
+            <div><span class="eyebrow">ÚLTIMAS BOLAS</span><h2>Histórico</h2></div>
+            <div id="server-history" class="balls-row"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="admin" class="tab-page" aria-labelledby="admin-title">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">PAINEL ADMINISTRATIVO</span>
+            <h1 id="admin-title">Configuração do bingo</h1>
+            <p>Defina as regras exibidas para o cliente antes de iniciar a rodada.</p>
+          </div>
+          <span class="save-state" id="save-state">Configurações salvas neste navegador</span>
+        </div>
+
+        <form id="settings-form" class="admin-grid">
+          <article class="panel-card form-card">
+            <div class="form-section-heading"><span class="step-number">1</span><div><h2>Identificação</h2><p>Nome e código exibidos no painel.</p></div></div>
+            <div class="form-grid">
+              <label class="field full-field">Nome do bingo<input id="game-name-input" type="text" maxlength="60" required></label>
+              <label class="field">Código da sala<input id="room-code-input" type="text" maxlength="8" inputmode="numeric" required></label>
+              <label class="field">Quantidade de bolas<select id="total-balls-input"><option value="75">75 bolas</option><option value="90">90 bolas</option></select></label>
+            </div>
+          </article>
+
+          <article class="panel-card form-card">
+            <div class="form-section-heading"><span class="step-number">2</span><div><h2>Premiação</h2><p>Escolha como o vencedor será definido.</p></div></div>
+            <div class="prize-options">
+              <label><input type="radio" name="prize" value="cinquina"><span><b>Cinquina</b><small>Cinco números válidos conforme a regra da rodada</small></span></label>
+              <label><input type="radio" name="prize" value="linha"><span><b>Uma linha</b><small>Uma linha horizontal completa</small></span></label>
+              <label><input type="radio" name="prize" value="duas-linhas"><span><b>Duas linhas</b><small>Duas linhas horizontais completas</small></span></label>
+              <label><input type="radio" name="prize" value="cartela-cheia"><span><b>Cartela cheia</b><small>Todos os números da cartela</small></span></label>
+              <label><input type="radio" name="prize" value="personalizada"><span><b>Personalizada</b><small>Informe sua própria regra</small></span></label>
+            </div>
+            <label id="custom-prize-field" class="field full-field hidden">Descrição da premiação<input id="custom-prize-input" type="text" maxlength="80" placeholder="Ex.: quatro cantos"></label>
+            <div class="popup-config-box winner-visibility-box">
+              <label class="switch-row" for="show-winners-client-input">
+                <span><b>Exibir ganhadores no Cliente</b><small>Mostra a lista e a celebração dos ganhadores na tela dos participantes.</small></span>
+                <span class="switch-control"><input id="show-winners-client-input" type="checkbox" role="switch"><i aria-hidden="true"></i></span>
+              </label>
+            </div>
+          </article>
+
+          <article class="panel-card form-card">
+            <div class="form-section-heading"><span class="step-number">3</span><div><h2>Ritmo e chamada</h2><p>Defina o intervalo do sorteio e o tempo do pop-up.</p></div></div>
+            <div class="form-grid">
+              <label class="field">Intervalo entre bolas<select id="interval-input"><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="8">8 segundos</option><option value="10">10 segundos</option><option value="15">15 segundos</option></select></label>
+            </div>
+            <div class="popup-config-box draw-animation-config-box">
+              <label class="switch-row" for="draw-animation-enabled-input">
+                <span><b>Animação da máquina e manivela</b><small>Exibe a máquina girando antes de revelar cada nova bola.</small></span>
+                <span class="switch-control"><input id="draw-animation-enabled-input" type="checkbox" role="switch"><i aria-hidden="true"></i></span>
+              </label>
+            </div>
+            <div class="popup-config-box">
+              <label class="switch-row" for="popup-enabled-input">
+                <span><b>Pop-up em tela cheia</b><small>Mostra a letra e o número em tamanho máximo para a TV.</small></span>
+                <span class="switch-control"><input id="popup-enabled-input" type="checkbox" role="switch"><i aria-hidden="true"></i></span>
+              </label>
+              <div id="popup-duration-control" class="range-field">
+                <div class="range-heading"><label for="popup-seconds-input">Tempo de exibição</label><output id="popup-seconds-output" for="popup-seconds-input">4 segundos</output></div>
+                <div class="range-row">
+                  <button id="popup-minus-button" class="range-step-button" type="button" aria-label="Diminuir tempo do pop-up">−</button>
+                  <input id="popup-seconds-input" type="range" min="1" max="30" step="1" value="4" aria-label="Duração do pop-up em segundos">
+                  <button id="popup-plus-button" class="range-step-button" type="button" aria-label="Aumentar tempo do pop-up">+</button>
+                </div>
+                <div class="range-scale" aria-hidden="true"><span>1s</span><span>30s</span></div>
+              </div>
+            </div>
+            <p class="info-box">O sorteio automático funciona enquanto a aba Servidor estiver aberta. Você pode pausar a qualquer momento.</p>
+          </article>
+
+          <article class="panel-card form-card accessibility-card">
+            <div class="form-section-heading"><span class="step-number accessibility-step">4</span><div><h2>Acessibilidade</h2><p>Configure o anúncio sonoro das bolas sorteadas.</p></div></div>
+            <div class="popup-config-box accessibility-config-box">
+              <label class="switch-row" for="speech-enabled-input">
+                <span><b>Narração por voz</b><small>Fala “Letra B, número 7”, por exemplo, em cada nova chamada.</small></span>
+                <span class="switch-control"><input id="speech-enabled-input" type="checkbox" role="switch"><i aria-hidden="true"></i></span>
+              </label>
+            </div>
+            <div class="accessibility-actions">
+              <button id="speech-test-button" class="secondary-button" type="button">Testar narração</button>
+              <span>O teste utiliza a voz em português disponível no navegador.</span>
+            </div>
+          </article>
+
+          <aside class="panel-card summary-card">
+            <span class="eyebrow">RESUMO</span>
+            <h2>Configuração atual</h2>
+            <dl>
+              <div><dt>Bingo</dt><dd data-bind="gameName">Bingo da Comunidade</dd></div>
+              <div><dt>Modelo</dt><dd><span data-bind="totalBalls">75</span> bolas</dd></div>
+              <div><dt>Prêmio</dt><dd data-bind="prizeLabel">Cartela cheia</dd></div>
+              <div><dt>Manivela</dt><dd data-bind="drawAnimationSettingLabel">Ativada</dd></div>
+              <div><dt>Pop-up</dt><dd data-bind="popupSettingLabel">4 segundos</dd></div>
+              <div><dt>Narração</dt><dd data-bind="speechSettingLabel">Ativada</dd></div>
+              <div><dt>Vencedores</dt><dd data-bind="winnerCountDisplay">Nenhum</dd></div>
+              <div><dt>Ganhadores no Cliente</dt><dd data-bind="winnersClientSettingLabel">Exibidos</dd></div>
+              <div><dt>Sala</dt><dd data-bind="roomCode">4827</dd></div>
+            </dl>
+            <button class="primary-button full-button" type="submit">Salvar configurações</button>
+            <button id="export-button" class="secondary-button full-button" type="button">Exportar backup</button>
+            <label class="secondary-button full-button import-label">Importar backup<input id="import-input" type="file" accept="application/json,.json"></label>
+          </aside>
+        </form>
+      </section>
+    </main>
+
+    <footer class="app-footer"><span>© 2026 Bingo Fácil</span><span>Desenvolvido por Guilherme Tangerina Gambin</span></footer>
+  </div>
+
+  <div id="cancel-ball-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cancel-ball-title" hidden>
+    <div class="modal-card cancel-ball-card">
+      <span class="modal-icon cancel-icon" aria-hidden="true">×</span>
+      <h2 id="cancel-ball-title">Cancelar uma bola sorteada</h2>
+      <p>Selecione a bola lançada incorretamente. Ela será removida do histórico e poderá ser sorteada novamente.</p>
+      <section id="cancel-ball-grid" class="cancel-ball-grid" aria-label="Bolas disponíveis para cancelamento"></section>
+      <div class="modal-actions"><button id="cancel-ball-close" class="secondary-button" type="button">Voltar</button><button id="cancel-ball-confirm" class="danger-button" type="button" disabled>Cancelar bola selecionada</button></div>
+    </div>
+  </div>
+
+  <div id="draw-animation" class="draw-animation" role="status" aria-live="polite" aria-label="Sorteando a próxima bola" hidden>
+    <div class="draw-animation-content">
+      <span class="draw-animation-title">SORTEANDO A PRÓXIMA BOLA</span>
+      <div class="bingo-machine" aria-hidden="true">
+        <div class="machine-floor-shadow"></div>
+        <div class="machine-cage">
+          <div class="cage-rotor">
+            <i class="cage-line cage-line-1"></i><i class="cage-line cage-line-2"></i><i class="cage-line cage-line-3"></i><i class="cage-line cage-line-4"></i><i class="cage-line cage-line-5"></i>
+          </div>
+          <span class="machine-ball machine-ball-1">B</span>
+          <span class="machine-ball machine-ball-2">I</span>
+          <span class="machine-ball machine-ball-3">N</span>
+          <span class="machine-ball machine-ball-4">G</span>
+          <span class="machine-ball machine-ball-5">O</span>
+          <i class="machine-glass-shine"></i>
+        </div>
+        <div class="machine-axle"><i></i></div>
+        <div class="machine-crank"><i></i><b></b></div>
+        <div class="machine-chute"><i></i><b>B</b></div>
+        <div class="machine-legs"><i></i><i></i></div>
+        <div class="machine-base"><strong>BINGO</strong><span><i></i><i></i><i></i></span></div>
+      </div>
+      <span class="draw-animation-helper">Misturando as bolas...</span>
+    </div>
+  </div>
+
+  <div id="draw-popup" class="draw-popup" role="dialog" aria-modal="true" aria-live="assertive" aria-labelledby="popup-ball-name" hidden>
+    <div class="draw-popup-card">
+      <button id="popup-close-button" class="popup-close-button" type="button" aria-label="Fechar chamada">×</button>
+      <span class="draw-popup-kicker">BOLA SORTEADA</span>
+      <div class="draw-popup-ball">
+        <small id="popup-letter">B</small>
+        <strong id="popup-number">1</strong>
+      </div>
+      <h2 id="popup-ball-name">B-1</h2>
+      <p id="popup-duration-label">Esta chamada fechará em 4 segundos</p>
+      <div class="popup-progress" aria-hidden="true"><span id="popup-progress-bar"></span></div>
+    </div>
+  </div>
+
+  <div id="winner-celebration" class="winner-celebration" role="dialog" aria-modal="true" aria-live="assertive" aria-labelledby="winner-celebration-name" hidden>
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+    <button id="winner-celebration-close" class="celebration-close-button" type="button" aria-label="Fechar celebração">×</button>
+    <div class="winner-celebration-content">
+      <span class="winner-crown" aria-hidden="true">★</span>
+      <span class="winner-celebration-kicker">TEMOS UM VENCEDOR!</span>
+      <h2 id="winner-celebration-name">Nome do vencedor</h2>
+      <p>Prêmio: <strong id="winner-celebration-prize">Cartela cheia</strong></p>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <span class="modal-icon" aria-hidden="true">!</span>
+      <h2 id="modal-title">Iniciar nova rodada?</h2>
+      <p>Todas as bolas sorteadas, os vencedores e o histórico atual serão apagados. As configurações serão mantidas.</p>
+      <div><button id="modal-cancel" class="secondary-button" type="button">Cancelar</button><button id="modal-confirm" class="danger-button" type="button">Sim, limpar rodada</button></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
